@@ -60,9 +60,16 @@ grep -v '{{{modification-time' "$ORG"     \
   | sed "s/^#+EMAIL:\s/- EMAIL: /g"       \
   | sed "s/^#+DATE:\s/- DATE: /g"         >> "$TMP"
 
-PD_VERSION="$(pandoc -v | head -1 | grep -Eo '[0-9\.]+')"
-PD_ATX='--atx-headers'
-[[ "$PD_VERSION" = 2.19.2 ]] && PD_ATX='--markdown-headings=atx'
+PD_VERSION="$(pandoc -v | head -1 | grep -oE '[0-9]+(\.[0-9]+)*')"
+IFS='.' read -r MAJOR MINOR PATCH _ <<< "$PD_VERSION"
+PATCH=${PATCH:-0}
+
+if (( MAJOR > 2 || (MAJOR == 2 && MINOR > 19) || (MAJOR == 2 && MINOR == 19 && PATCH >= 2) ))
+then
+  PD_ATX='--markdown-headings=atx'
+else
+  PD_ATX='--atx-headers'
+fi
 
 TO='markdown-simple_tables-grid_tables'
 pandoc -f org -t "$TO" "$PD_ATX" \
