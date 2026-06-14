@@ -39,8 +39,16 @@ printf "%s\ntitle: %s\ndate: %s\nauthor: %s %s\n%s\n\n" \
        "$H" "$TITLE" "$DATE" "$AUTHOR" "$EMAIL" "$H"    > "$MD"
 
 PD_VERSION="$(pandoc -v | head -1 | grep -Eo '[0-9\.]+')"
-PD_ATX='--atx-headers'
-[[ "$PD_VERSION" = 2.19.2 ]] && PD_ATX='--markdown-headings=atx'
+
+IFS='.' read -r MAJOR MINOR PATCH _ <<< "$PD_VERSION"
+PATCH=${PATCH:-0}
+
+if (( MAJOR > 2 || (MAJOR == 2 && MINOR > 19) || (MAJOR == 2 && MINOR == 19 && PATCH >= 2) ))
+then
+  PD_ATX='--markdown-headings=atx'
+else
+  PD_ATX='--atx-headers'
+fi
 
 TO='markdown-simple_tables-grid_tables'
 pandoc -f org -t "$TO" "$PD_ATX" \
