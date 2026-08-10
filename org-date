@@ -36,7 +36,7 @@ fi
 YYYYMMDD='[0-9]{4}-[0-9]{2}-[0-9]{2}'
 YYYY='[0-9]{4}'
 
-DATE="$(grep -E '^\#\+DATE:' "$FILE" | head -1 | grep -Eo "$YYYYMMDD")"
+DATE="$(grep -E '^#\+DATE:' "$FILE" | head -1 | grep -Eo "$YYYYMMDD")"
 
 [[ -z "$DATE" ]] && DATE="$(echo "$FILE" | grep -Eo "$YYYYMMDD")"
 [[ -z "$DATE" ]] && DATE="$(echo "$FILE" | grep -Eo "$YYYY")"
