@@ -69,15 +69,23 @@ fi
 true > "$TMP1"
 true > "$TMP2"
 
-grep -E "$REGEX3" "$ORG" | while read -r _ URL
+[[ -n "$CURL_OPTS" ]] || CURL_OPTS='--connect-timeout 3 --max-time 6 -k'
+
+FOOTNOTES="$(mktemp)"
+grep -E "$REGEX3" "$ORG" > "$FOOTNOTES"
+MAX="$(awk 'BEGIN {M=0} {l=length($1); if(l>M) M=l} END {print M}' "$FOOTNOTES")"
+
+while read -r FN URL
 do
 
-  CODE="$(curl -s -o /dev/null -w "%{http_code}" "$URL")"
+  printf "TEST %-*s %s ...\\n" "$MAX" "$FN" "$URL" >&2 
+
+  CODE="$(curl $CURL_OPTS -s -o /dev/null -w "%{http_code}" "$URL")"
 
   [[ "$CODE" = '000' ]] && echo "$CODE $URL" >> "$TMP2"
   [[ "$CODE" = '404' ]] && echo "$CODE $URL" >> "$TMP2"
 
-done
+done < "$FOOTNOTES"
 
 if [[ -s "$TMP2" ]]
 then
